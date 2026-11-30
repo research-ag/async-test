@@ -73,5 +73,8 @@ do {
   sender.push("abc");
   let fut = sender.send();
   await* mock.wait(0, #called);
+  assert received == "";
   mock.release(0);
+  await fut;
+  assert received == "abc";
 };
