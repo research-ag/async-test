@@ -22,7 +22,7 @@ module {
     #responded;
   };
 
-  /// Preprocess function called before on `call` i.e. `#called` state.
+  /// Preprocess function called on `call`, i.e. when the response enters the `#called` state.
   public type PreFunc<T, S> = T -> S;
 
   /// Postprocess function called on `release` i.e. `#responded` state. Returned `null` means `Error.reject(m)`.
@@ -68,7 +68,7 @@ module {
     };
 
     /// Runs pre-processing function, waits for the release,
-    /// runs post-processing function, optionaly throws.
+    /// runs post-processing function, optionally throws.
     public func run(arg : T) : async* () {
       if (debug_) Debug.print("Response is #called. " # debug_message);
       state := #called;
@@ -80,7 +80,7 @@ module {
           await async ();
           inc -= 1;
         };
-        if (inc == 0) {
+        if (lock) {
           Runtime.trap("Iteration limit reached in run. " # debug_message);
         };
       };
@@ -122,7 +122,7 @@ module {
     /// Returns the size of the queue.
     public func size() : Nat = queue.size();
 
-    /// Retrieves and removes the response at the front of the queue.
+    /// Retrieves the response at the front of the queue and advances the front index.
     public func pop() : ?Response<T, S, R> {
       if (front == queue.size()) {
         return null;
@@ -148,15 +148,16 @@ module {
         case (#called) 1;
         case (#responded) 2;
       };
+      func reached() : Bool = queue.size() > index and stateNumber(queue.at(index).state) >= stateNumber(state);
       var inc = limit;
-      while (inc > 0 and (queue.size() <= index or stateNumber(queue.at(index).state) < stateNumber(state))) {
+      while (inc > 0 and not reached()) {
         await async ();
         inc -= 1;
       };
-      if (inc == 0) {
+      if (not reached()) {
         Runtime.trap("Iteration limit reached in wait. " # debugMessage(name, index));
       };
-      // Thist one needed for the response to be processed by the caller.
+      // This one is needed for the response to be processed by the caller.
       await async ();
     };
 
@@ -224,10 +225,10 @@ module {
   ) {
     let base : StageTester<(), (), R> = StageTester<(), (), R>(debug_, name, iterations_limit);
 
-    /// Stages a response with a result. The response MUST be released at `release` and retieved at `call`.
+    /// Stages a response with a result. The response MUST be released at `release` and retrieved at `call`.
     public func stage(arg : ?R) : Nat = base.stage(func() = (), func() = arg);
 
-    /// Stages an unlocked response with a result. The response MUST be retieved at `call`.
+    /// Stages an unlocked response with a result. The response MUST be retrieved at `call`.
     public func stage_unlocked(arg : ?R) : Nat = base.stage_unlocked(func() = (), func() = arg);
 
     /// Executes the staged response. Returns the index of the response.

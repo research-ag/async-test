@@ -1,5 +1,13 @@
 # Async-tester changelog
 
+## Unreleased
+
+### Fixed
+
+- `wait` and the release wait inside `call` no longer trap with "Iteration
+  limit reached" when the awaited condition is met in the last allowed
+  iteration (or already met with an iteration limit of `0`).
+
 ## 0.1.0
 
 ### Changed
