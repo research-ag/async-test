@@ -1,11 +1,11 @@
 [![mops](https://oknww-riaaa-aaaam-qaf6a-cai.raw.ic0.app/badge/mops/async-test)](https://mops.one/async-test)
 [![documentation](https://oknww-riaaa-aaaam-qaf6a-cai.raw.ic0.app/badge/documentation/async-test)](https://mops.one/async-test/docs)
 
-# Asyncronous methods tester for Motoko
+# Asynchronous methods tester for Motoko
 
 ## Overview
 
-Often code under test (CUT) depends on external asyncronous methods. We provide functionality to mock those methods i.e. manage their responses and response times.
+Often code under test (CUT) depends on external asynchronous methods. We provide functionality to mock those methods i.e. manage their responses and response times.
 
 ### Links
 
@@ -72,7 +72,7 @@ class ExampleTester<T>(default : T) {
 
   public func release() = if (not lock_) Runtime.trap("") else lock_ := false;
 
-  public func await_unlock() : async* () = async* while (lock_) await async ();
+  public func await_unlock() : async* () { while (lock_) await async () };
 
   public func get() : T = if (lock_) Runtime.trap("") else x;
 
