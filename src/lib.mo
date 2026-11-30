@@ -80,7 +80,7 @@ module {
           await async ();
           inc -= 1;
         };
-        if (inc == 0) {
+        if (lock) {
           Runtime.trap("Iteration limit reached in run. " # debug_message);
         };
       };
@@ -148,12 +148,13 @@ module {
         case (#called) 1;
         case (#responded) 2;
       };
+      func reached() : Bool = queue.size() > index and stateNumber(queue.at(index).state) >= stateNumber(state);
       var inc = limit;
-      while (inc > 0 and (queue.size() <= index or stateNumber(queue.at(index).state) < stateNumber(state))) {
+      while (inc > 0 and not reached()) {
         await async ();
         inc -= 1;
       };
-      if (inc == 0) {
+      if (not reached()) {
         Runtime.trap("Iteration limit reached in wait. " # debugMessage(name, index));
       };
       // Thist one needed for the response to be processed by the caller.
