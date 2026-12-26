@@ -111,6 +111,25 @@ The classes provided in this library are spin-offs of the ExampleTester.
 
 ### Interface
 
+| Class               | The response is defined                                     | Calls                                      |
+| ------------------- | ----------------------------------------------------------- | ------------------------------------------ |
+| `SimpleStageTester` | before the call, as a value                                 | must be staged, are answered in that order |
+| `StageTester`       | before the call, by functions that can use the argument     | must be staged, are answered in that order |
+| `CallTester`        | when the mock makes the call, by a function of the argument | any number                                 |
+| `ReleaseTester`     | when the test releases the response, as a value             | any number                                 |
+
+The mocked method calls `call`, which returns the index of the response, and then `call_result` with this index. The test controls the responses by their index:
+
+- `stage` prepares a locked response, `stage_unlocked` one that does not have to be released (only `SimpleStageTester` and `StageTester`).
+- `wait` waits until a response is `#called` or `#responded`. After `#responded` the code under test may need more rounds to process the response. Await its future to be sure.
+- `release` lets a locked response return.
+- `state` returns the state of a response.
+- `dispose` traps if there are responses that were not used or not released. Call it at the end of a test.
+
+A response of `null` stands for a reject. The mocked method then throws an error with the code `#canister_reject`.
+
+The constructor arguments are a flag for debug output, a name that appears in error messages, and the maximum number of rounds to wait (`null` for the default of 100).
+
 ## Usage
 
 ### Install with mops
@@ -118,7 +137,7 @@ The classes provided in this library are spin-offs of the ExampleTester.
 You need `mops` installed. In your project directory run:
 
 ```
-mops add async-test
+mops add --dev async-test
 ```
 
 In the Motoko source file import the package as:
@@ -129,7 +148,28 @@ import AsyncTester "mo:async-test";
 
 ### Example
 
-See tests for example usages.
+```motoko
+import AsyncTester "mo:async-test";
+
+let amount_ = AsyncTester.SimpleStageTester<Nat>(false, "amount", null);
+
+let target = object {
+  public shared func amount() : async Nat {
+    amount_.call_result(await* amount_.call());
+  };
+};
+
+let i = amount_.stage(?5);
+let future = target.amount();
+await* amount_.wait(i, #called);
+// the call is underway, the test can do something else here
+amount_.release(i);
+assert (await future) == 5;
+amount_.dispose();
+
+```
+
+More examples are in the [tests](test).
 
 ### Build & test
 
@@ -151,10 +191,6 @@ To format the code, run:
 npm install --no-save prettier prettier-plugin-motoko
 npx prettier --plugin prettier-plugin-motoko --write '**/*.{mo,json,md}'
 ```
-
-## Design
-
-## Implementation notes
 
 ## Copyright
 
