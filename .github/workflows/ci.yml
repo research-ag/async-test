@@ -17,6 +17,8 @@ jobs:
           node-version: latest
       - uses: caffeinelabs/setup-mops@v1
       - run: mops install --locked
+      - name: Check that there are no compiler warnings
+        run: mops check --locked $(git ls-files 'src/*.mo' 'test/*.mo') -- -Werror
       - run: mops test --locked
 
   fmt:

@@ -7,7 +7,7 @@ import AsyncTester "../src";
 // Traps can only be tested on a replica: the interpreter stops at the first one.
 // Each case runs in its own message, so that its trap does not stop the test.
 // If that message has a call underway then the trap must be in a further message, otherwise its text is lost.
-persistent actor {
+actor {
   type Case = {
     #notStaged;
     #notStagedNoName;
