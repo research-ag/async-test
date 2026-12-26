@@ -28,6 +28,8 @@ do {
     mock.release(1);
     assert (await fut) == false;
   };
+
+  mock.dispose();
 };
 
 do {

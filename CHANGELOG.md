@@ -7,6 +7,19 @@
 - `wait` and the release wait inside `call` no longer trap with "Iteration
   limit reached" when the awaited condition is met in the last allowed
   iteration (or already met with an iteration limit of `0`).
+- `[requirements] moc` is `1.6.0`, which `core` `2.6.2` requires. It was
+  `1.4.0`.
+
+### Changed
+
+- All errors name the method and the index. This includes calls without a staged
+  response, `call_result` without a result, and wrong indices. If the tester has
+  no name then the index is still shown.
+- `dispose` also traps if a response was not released.
+
+### Added
+
+- `dispose` for `CallTester` and `ReleaseTester`.
 
 ## 0.1.0
 
