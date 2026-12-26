@@ -5,11 +5,11 @@
 /// Contributors: Timo Hanke (timohanke), Andrii Stepanov (AStepanov25)
 
 import Debug "mo:core/Debug";
-import Runtime "mo:core/Runtime";
 import Error "mo:core/Error";
-import Option "mo:core/Option";
 import List "mo:core/List";
 import Nat "mo:core/Nat";
+import Option "mo:core/Option";
+import Runtime "mo:core/Runtime";
 
 module {
   /// State of a response.
@@ -25,7 +25,8 @@ module {
   /// Preprocess function called on `call`, i.e. when the response enters the `#called` state.
   public type PreFunc<T, S> = T -> S;
 
-  /// Postprocess function called on `release` i.e. `#responded` state. Returned `null` means `Error.reject(m)`.
+  /// Postprocess function called on `release` i.e. `#responded` state. Returned `null` means
+  /// `Error.reject(m)`.
   public type PostFunc<S, R> = S -> ?R;
 
   /// Create debug message by `name` and `index`.
@@ -63,7 +64,9 @@ module {
     /// Release response.
     public func release() {
       if (not lock) {
-        Runtime.trap("Response is not locked: it was released before or staged unlocked. " # debug_message);
+        Runtime.trap(
+          "Response is not locked: it was released before or staged unlocked. " # debug_message
+        );
       };
       if (debug_) Debug.print("Releasing response. " # debug_message);
       lock := false;
@@ -113,15 +116,26 @@ module {
       let response = get(index);
       switch (response.result, response.state) {
         case (?r, _) r;
-        case (null, #responded) Runtime.trap("No call result, the response was rejected. " # debugMessage(name, index));
-        case (null, _) Runtime.trap("No call result, there was no response yet. " # debugMessage(name, index));
+        case (null, #responded) Runtime.trap(
+          "No call result, the response was rejected. " # debugMessage(name, index)
+        );
+        case (null, _) Runtime.trap(
+          "No call result, there was no response yet. " # debugMessage(name, index)
+        );
       };
     };
 
     /// Adds a new response to the queue.
     public func add(lock : Bool, pre : PreFunc<T, S>, post : PostFunc<S, R>) {
       let debug_message : Text = debugMessage(name, queue.size());
-      let response = Response<T, S, R>(lock, pre, post, debug_, debug_message, limit);
+      let response = Response<T, S, R>(
+        lock,
+        pre,
+        post,
+        debug_,
+        debug_message,
+        limit,
+      );
       queue.add(response);
     };
 
@@ -153,13 +167,18 @@ module {
     public func release(index : Nat) = get(index).release();
 
     /// Waits for a response at the given index to reach a specified state, then for one more round.
-    public func wait(index : Nat, state : { #called; #responded }) : async* () {
+    public func wait(index : Nat, state : {
+      #called;
+      #responded;
+    }) : async* () {
       func stateNumber(a : State) : Nat = switch (a) {
         case (#staged) 0;
         case (#called) 1;
         case (#responded) 2;
       };
-      func reached() : Bool = queue.size() > index and stateNumber(queue.at(index).state) >= stateNumber(state);
+      func reached() : Bool = queue.size() > index and stateNumber(
+        queue.at(index).state
+      ) >= stateNumber(state);
       var inc = limit;
       while (inc > 0 and not reached()) {
         await async ();
@@ -205,12 +224,17 @@ module {
     public func stage(pre : PreFunc<T, S>, post : PostFunc<S, R>) : Nat = stage_(true, pre, post);
 
     /// Stages a response without a lock.
-    public func stage_unlocked(pre : PreFunc<T, S>, post : PostFunc<S, R>) : Nat = stage_(false, pre, post);
+    public func stage_unlocked(
+      pre : PreFunc<T, S>,
+      post : PostFunc<S, R>,
+    ) : Nat = stage_(false, pre, post);
 
     /// Executes the staged response.
     public func call(arg : T) : async* Nat {
       let index = base.front;
-      let ?r = base.pop() else Runtime.trap("Call without a staged response. " # debugMessage(name, index));
+      let ?r = base.pop() else Runtime.trap(
+        "Call without a staged response. " # debugMessage(name, index)
+      );
       await* r.run(arg);
       index;
     };
@@ -224,10 +248,13 @@ module {
     /// Returns the state of a response.
     public func state(index : Nat) : State = base.state(index);
 
-    /// Waits for a response to reach a specified state, then for one more round.
-    /// After `#responded` the code under test may need further rounds before it has processed the
-    /// response, for example if it made the call inside of a self-call. Await its future to be sure.
-    public func wait(index : Nat, state : { #called; #responded }) : async* () {
+    /// Waits for a response to reach a specified state, then for one more round. After `#responded`
+    /// the code under test may need further rounds before it has processed the response, for
+    /// example if it made the call inside of a self-call. Await its future to be sure.
+    public func wait(index : Nat, state : {
+      #called;
+      #responded;
+    }) : async* () {
       await* base.wait(index, state);
     };
 
@@ -244,7 +271,8 @@ module {
   ) {
     let base : StageTester<(), (), R> = StageTester<(), (), R>(debug_, name, iterations_limit);
 
-    /// Stages a response with a result. The response MUST be released at `release` and retrieved at `call`.
+    /// Stages a response with a result. The response MUST be released at `release` and retrieved at
+    /// `call`.
     public func stage(arg : ?R) : Nat = base.stage(func() = (), func() = arg);
 
     /// Stages an unlocked response with a result. The response MUST be retrieved at `call`.
@@ -262,10 +290,13 @@ module {
     /// Returns the state of a response.
     public func state(index : Nat) : State = base.state(index);
 
-    /// Waits for a response to reach a specified state, then for one more round.
-    /// After `#responded` the code under test may need further rounds before it has processed the
-    /// response, for example if it made the call inside of a self-call. Await its future to be sure.
-    public func wait(index : Nat, state : { #called; #responded }) : async* () {
+    /// Waits for a response to reach a specified state, then for one more round. After `#responded`
+    /// the code under test may need further rounds before it has processed the response, for
+    /// example if it made the call inside of a self-call. Await its future to be sure.
+    public func wait(index : Nat, state : {
+      #called;
+      #responded;
+    }) : async* () {
       await* base.wait(index, state);
     };
 
@@ -301,10 +332,13 @@ module {
     /// Returns the state of a response.
     public func state(index : Nat) : State = base.state(index);
 
-    /// Waits for a response to reach a specified state, then for one more round.
-    /// After `#responded` the code under test may need further rounds before it has processed the
-    /// response, for example if it made the call inside of a self-call. Await its future to be sure.
-    public func wait(index : Nat, state : { #called; #responded }) : async* () {
+    /// Waits for a response to reach a specified state, then for one more round. After `#responded`
+    /// the code under test may need further rounds before it has processed the response, for
+    /// example if it made the call inside of a self-call. Await its future to be sure.
+    public func wait(index : Nat, state : {
+      #called;
+      #responded;
+    }) : async* () {
       await* base.wait(index, state);
     };
 
@@ -342,10 +376,13 @@ module {
     /// Returns the state of a response.
     public func state(index : Nat) : State = base.state(index);
 
-    /// Waits for a response to reach a specified state, then for one more round.
-    /// After `#responded` the code under test may need further rounds before it has processed the
-    /// response, for example if it made the call inside of a self-call. Await its future to be sure.
-    public func wait(index : Nat, state : { #called; #responded }) : async* () {
+    /// Waits for a response to reach a specified state, then for one more round. After `#responded`
+    /// the code under test may need further rounds before it has processed the response, for
+    /// example if it made the call inside of a self-call. Await its future to be sure.
+    public func wait(index : Nat, state : {
+      #called;
+      #responded;
+    }) : async* () {
       await* base.wait(index, state);
     };
 

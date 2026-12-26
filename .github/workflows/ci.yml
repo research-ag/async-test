@@ -29,7 +29,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: latest
-      - name: Prettier Check
+      - uses: caffeinelabs/setup-mops@v1
+      - name: Check formatting
         run: |
-          npm install prettier prettier-plugin-motoko --no-save
-          npx -y prettier --plugin prettier-plugin-motoko --check '**/*.{mo,json,md}'
+          mops format --check
+          npx -y prettier@3 --check '**/*.{json,md}'

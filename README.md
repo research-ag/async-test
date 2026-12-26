@@ -29,7 +29,6 @@ This is the API of a target canister which is being called by the canister that 
 type TargetAPI = {
   amount : shared () -> async Nat;
 };
-
 ```
 
 This is the original code to test that make asynchronous calls.
@@ -57,7 +56,6 @@ class CodeToTest(targetAPI : TargetAPI) {
     balance;
   };
 };
-
 ```
 
 Let's solve the following problem by a simple tester:
@@ -78,7 +76,6 @@ class ExampleTester<T>(default : T) {
 
   public func set(value : T) = x := value;
 };
-
 ```
 
 Testing code:
@@ -104,7 +101,6 @@ target.amount_.release();
 let r0 = await fut0;
 
 assert r0 == 5;
-
 ```
 
 The classes provided in this library are spin-offs of the ExampleTester.
@@ -166,7 +162,6 @@ await* amount_.wait(i, #called);
 amount_.release(i);
 assert (await future) == 5;
 amount_.dispose();
-
 ```
 
 More examples are in the [tests](test).
@@ -188,8 +183,8 @@ mops test
 To format the code, run:
 
 ```
-npm install --no-save prettier prettier-plugin-motoko
-npx prettier --plugin prettier-plugin-motoko --write '**/*.{mo,json,md}'
+mops format
+npx prettier --write '**/*.{json,md}'
 ```
 
 ## Copyright

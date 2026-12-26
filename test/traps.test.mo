@@ -4,9 +4,9 @@ import Text "mo:core/Text";
 
 import AsyncTester "../src";
 
-// Traps can only be tested on a replica: the interpreter stops at the first one.
-// Each case runs in its own message, so that its trap does not stop the test.
-// If that message has a call underway then the trap must be in a further message, otherwise its text is lost.
+// Traps can only be tested on a replica: the interpreter stops at the first one. Each case runs in
+// its own message, so that its trap does not stop the test. If that message has a call underway
+// then the trap must be in a further message, otherwise its text is lost.
 actor {
   type Case = {
     #notStaged;
@@ -97,8 +97,10 @@ actor {
       (#wrongState, "There is no response with this index. Method name: m. Index: 1."),
       (#wrongRelease, "There is no response with this index. Method name: m. Index: 1."),
       (#wrongCallResult, "There is no response with this index. Method name: m. Index: 1."),
-      (#releasedTwice, "Response is not locked: it was released before or staged unlocked. Method name: m. Index: 1."),
-      (#releasedUnlocked, "Response is not locked: it was released before or staged unlocked. Method name: m. Index: 1."),
+      (#releasedTwice, "Response is not locked: it was released before or staged unlocked. "
+      # "Method name: m. Index: 1."),
+      (#releasedUnlocked, "Response is not locked: it was released before or staged unlocked. "
+      # "Method name: m. Index: 1."),
       (#runLimit, "Iteration limit reached in run. Method name: m. Index: 1."),
       (#waitLimit, "Iteration limit reached in wait. Method name: m. Index: 1."),
       (#disposeNotUsed, "Some responses are not used. Method name: m. Index: 1."),
@@ -109,7 +111,10 @@ actor {
       (#rejectedNoName, "Response rejected. Index: 1."),
     ];
     for ((c, expected) in cases.values()) {
-      let message = try { await run(c); "no error" } catch e e.message();
+      let message = try {
+        await run(c);
+        "no error";
+      } catch e e.message();
       if (not message.contains(#text expected)) {
         Runtime.trap(debug_show c # ": expected \"" # expected # "\", but got \"" # message # "\"");
       };
