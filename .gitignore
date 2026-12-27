@@ -1,14 +1,9 @@
 .mops/
 node_modules/
-.dfx/
 .icp/
 build/
 .agents/
 skills-lock.json
 .tmp
-.vessel/
 *.wasm
-dfx.json
 icp.yaml
-package-set.dhall
-vessel.dhall

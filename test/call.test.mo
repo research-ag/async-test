@@ -1,8 +1,9 @@
+import Char "mo:core/Char";
+import Text "mo:core/Text";
+import VarArray "mo:core/VarArray";
+
 import AsyncTester "../src";
 import Base "base";
-import Text "mo:core/Text";
-import Char "mo:core/Char";
-import VarArray "mo:core/VarArray";
 
 do {
   let mock = AsyncTester.CallTester<(), ()>(Base.DEBUG, "mock method", null);
@@ -28,6 +29,8 @@ do {
     mock.release(1);
     assert (await fut) == false;
   };
+
+  mock.dispose();
 };
 
 do {
@@ -73,5 +76,8 @@ do {
   sender.push("abc");
   let fut = sender.send();
   await* mock.wait(0, #called);
+  assert received == "";
   mock.release(0);
+  await fut;
+  assert received == "abc";
 };

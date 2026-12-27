@@ -21,6 +21,8 @@ do {
     mock.release(1, null);
     assert (await fut) == false;
   };
+
+  mock.dispose();
 };
 
 // Demo: ReleaseTester

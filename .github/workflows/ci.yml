@@ -17,6 +17,8 @@ jobs:
           node-version: latest
       - uses: caffeinelabs/setup-mops@v1
       - run: mops install --locked
+      - name: Check that there are no compiler warnings
+        run: mops check --locked $(git ls-files 'src/*.mo' 'test/*.mo') -- -Werror
       - run: mops test --locked
 
   fmt:
@@ -27,7 +29,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: latest
-      - name: Prettier Check
+      - uses: caffeinelabs/setup-mops@v1
+      - name: Check formatting
         run: |
-          npm install prettier prettier-plugin-motoko --no-save
-          npx -y prettier --plugin prettier-plugin-motoko --check '**/*.{mo,json,md}'
+          mops format --check
+          npx -y prettier@3 --check '**/*.{json,md}'
