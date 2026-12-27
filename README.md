@@ -189,7 +189,7 @@ npx prettier --write '**/*.{json,md}'
 
 ## Copyright
 
-MR Research AG, 2024-2025
+MR Research AG, 2024-2026
 
 ## Authors
 
